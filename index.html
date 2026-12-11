@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>EXTREME RACING 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Viewport -->
+  <canvas id="game-canvas" aria-label="Extreme Racing 3D Viewport"></canvas>
+
+  <!-- Nitro Speed Lines & Collision Flash Overlay -->
+  <div id="nitro-vignette" class="fx-overlay" aria-hidden="true"></div>
+  <div id="damage-vignette" class="fx-overlay" aria-hidden="true"></div>
+
+  <!-- ================= MAIN MENU SCREEN ================= -->
+  <section id="main-menu" class="screen active" aria-label="Main Menu">
+    <div class="menu-backdrop"></div>
+    <div class="menu-content">
+      <div class="top-utility-bar">
+        <div class="wallet-pill" title="Total Coins">
+          <span class="coin-icon">●</span>
+          <span id="menu-coins">0</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-sound-menu" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+            <span class="sound-state-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-branding">
+        <div class="badge-tag">NEXT-GEN HIGHWAY SIMULATION</div>
+        <h1 class="game-title">
+          EXTREME<br />
+          <span class="accent-gradient">RACING 3D</span>
+        </h1>
+        <p class="hero-subtitle">High-speed asphalt telemetry, precision drift physics &amp; twin-turbo nitro.</p>
+      </div>
+
+      <div class="menu-card-grid">
+        <div class="selected-car-preview-pill">
+          <span class="pill-label">ACTIVE VEHICLE</span>
+          <strong id="menu-active-car">APEX V8 GT</strong>
+        </div>
+        <div class="best-score-pill">
+          <span class="pill-label">BEST SCORE</span>
+          <strong id="menu-best-score">0</strong>
+        </div>
+      </div>
+
+      <div class="menu-cta-group">
+        <button id="btn-start-game" class="btn btn-primary btn-xl">
+          <span class="btn-glow"></span>
+          START GAME
+        </button>
+        <button id="btn-open-garage" class="btn btn-secondary btn-lg">
+          CAR SELECTION
+        </button>
+      </div>
+
+      <div class="controls-legend">
+        <div class="legend-item"><kbd>W</kbd> / <kbd>↑</kbd> Accelerate</div>
+        <div class="legend-item"><kbd>S</kbd> / <kbd>↓</kbd> Brake</div>
+        <div class="legend-item"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> Steer</div>
+        <div class="legend-item"><kbd>MOUSE</kbd> Move L/R Steer · L-Click Gas · R-Click Brake</div>
+        <div class="legend-item"><kbd>SPACE</kbd> Nitro</div>
+        <div class="legend-item"><kbd>P</kbd> Pause</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CAR SELECTION (GARAGE) SCREEN ================= -->
+  <section id="garage-screen" class="screen" aria-label="Car Selection">
+    <div class="garage-header">
+      <button id="btn-garage-back" class="btn btn-ghost">← BACK</button>
+      <div class="garage-title-wrap">
+        <span class="badge-tag">SHOWROOM</span>
+        <h2>SELECT YOUR MACHINE</h2>
+      </div>
+      <div class="wallet-pill">
+        <span class="coin-icon">●</span>
+        <span id="garage-coins">0</span>
+      </div>
+    </div>
+
+    <div class="garage-layout">
+      <div class="garage-hint">Drag or watch turntable · Choose paint &amp; car</div>
+
+      <aside class="garage-panel">
+        <div class="car-carousel-nav">
+          <button id="btn-prev-car" class="nav-arrow" aria-label="Previous Car">‹</button>
+          <div class="car-identity">
+            <span id="garage-car-class" class="car-class-badge">SUPER SPORT</span>
+            <h3 id="garage-car-name">APEX V8 GT</h3>
+            <p id="garage-car-desc">Balanced twin-turbo V8 coupe with razor-sharp cornering.</p>
+          </div>
+          <button id="btn-next-car" class="nav-arrow" aria-label="Next Car">›</button>
+        </div>
+
+        <div class="paint-picker">
+          <span class="section-label">METALLIC PAINT FINISH</span>
+          <div id="paint-swatches" class="swatch-row"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-row">
+            <span class="stat-label">TOP SPEED</span>
+            <div class="stat-bar-track"><div id="stat-speed" class="stat-bar-fill"></div></div>
+            <span id="stat-speed-val" class="stat-num">320</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">ACCELERATION</span>
+            <div class="stat-bar-track"><div id="stat-accel" class="stat-bar-fill"></div></div>
+            <span id="stat-accel-val" class="stat-num">85</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">HANDLING</span>
+            <div class="stat-bar-track"><div id="stat-handling" class="stat-bar-fill"></div></div>
+            <span id="stat-handling-val" class="stat-num">88</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">NITRO BOOST</span>
+            <div class="stat-bar-track"><div id="stat-nitro" class="stat-bar-fill nitro"></div></div>
+            <span id="stat-nitro-val" class="stat-num">82</span>
+          </div>
+        </div>
+
+        <div class="garage-actions">
+          <button id="btn-select-car" class="btn btn-primary btn-lg">RACE THIS CAR</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= IN-GAME RACING HUD ================= -->
+  <section id="racing-hud" class="screen hud-layer" aria-label="Racing Dashboard">
+    <!-- Top Telemetry Bar -->
+    <header class="hud-top">
+      <div class="hud-metrics-left">
+        <div class="hud-box">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">DISTANCE</span>
+          <span id="hud-distance" class="hud-value">0.00 <small>KM</small></span>
+        </div>
+        <div class="hud-box coins-box">
+          <span class="hud-label">COINS</span>
+          <span class="hud-value"><span class="coin-icon">●</span> <span id="hud-coins">0</span></span>
+        </div>
+      </div>
+
+      <div class="hud-center-status">
+        <div class="armor-bar-wrap" title="Vehicle Integrity">
+          <span class="hud-label">INTEGRITY</span>
+          <div class="armor-track">
+            <div id="hud-integrity-fill" class="armor-fill"></div>
+          </div>
+        </div>
+        <div id="hud-difficulty-badge" class="tier-badge">TIER 1 · HIGHWAY</div>
+      </div>
+
+      <div class="hud-controls-right">
+        <button id="btn-hud-mouse" class="hud-btn active" title="Mouse Control Mode (Move / L-R Click / Off)" aria-label="Toggle Mouse Steering">🖱️</button>
+        <button id="btn-hud-touch-toggle" class="hud-btn" title="Toggle On-Screen Touch Controls" aria-label="Toggle Touch Controls">🎮</button>
+        <button id="btn-hud-sound" class="hud-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-hud-restart" class="hud-btn" title="Restart Race" aria-label="Restart Race">↻</button>
+        <button id="btn-hud-pause" class="hud-btn pause-btn" title="Pause (P)" aria-label="Pause Game">❚❚</button>
+      </div>
+    </header>
+
+    <!-- Subtle Mouse Steering Telemetry Bar -->
+    <div id="mouse-steer-indicator" class="mouse-steer-indicator" aria-hidden="true">
+      <span class="mouse-steer-label" id="mouse-steer-label">MOUSE STEER</span>
+      <div class="mouse-steer-track">
+        <div class="mouse-steer-center"></div>
+        <div id="mouse-steer-dot" class="mouse-steer-dot"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Floating Callouts (Near Miss / Drift / Speed Tier) -->
+    <div id="hud-callout-feed" class="callout-feed" aria-live="polite"></div>
+
+    <!-- Bottom Dashboard: Nitro + Speedometer -->
+    <footer class="hud-bottom">
+      <div class="nitro-module">
+        <div class="nitro-header">
+          <span class="hud-label">NITRO BOOST</span>
+          <span id="hud-nitro-pct" class="nitro-pct">100%</span>
+        </div>
+        <div class="nitro-track">
+          <div id="hud-nitro-fill" class="nitro-fill"></div>
+        </div>
+        <div class="nitro-subtext">HOLD <kbd>SPACE</kbd> OR TAP NITRO</div>
+      </div>
+
+      <div class="speedometer-module" aria-label="Speedometer">
+        <svg class="speedo-svg" viewBox="0 0 220 140">
+          <defs>
+            <linearGradient id="speedoArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d2ff" />
+              <stop offset="60%" stop-color="#ff9900" />
+              <stop offset="100%" stop-color="#ff1e56" />
+            </linearGradient>
+          </defs>
+          <!-- Background Track -->
+          <path class="speedo-track" d="M 30 120 A 85 85 0 1 1 190 120" fill="none" stroke-width="12" stroke-linecap="round" />
+          <!-- Active Progress Arc -->
+          <path id="speedo-arc" class="speedo-arc" d="M 30 120 A 85 85 0 1 1 190 120" fill="none" stroke="url(#speedoArcGrad)" stroke-width="12" stroke-linecap="round" />
+          <!-- Needle -->
+          <g id="speedo-needle" transform="rotate(-125 110 95)">
+            <polygon points="107,95 113,95 110,22" fill="#ff2a5f" />
+            <circle cx="110" cy="95" r="7" fill="#ffffff" />
+          </g>
+        </svg>
+        <div class="speedo-readout">
+          <span id="hud-speed" class="speed-num">0</span>
+          <span class="speed-unit">KM/H</span>
+          <span id="hud-gear" class="gear-pill">GEAR 1</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Mobile / Touch Controls Overlay -->
+    <div id="mobile-controls" class="mobile-controls" aria-label="Touch Controls">
+      <div class="touch-group-left">
+        <button id="touch-left" class="touch-btn steer-btn" aria-label="Steer Left">◀</button>
+        <button id="touch-right" class="touch-btn steer-btn" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-group-right">
+        <button id="touch-nitro" class="touch-btn nitro-touch-btn" aria-label="Nitro Boost">⚡ NITRO</button>
+        <div class="pedal-pair">
+          <button id="touch-brake" class="touch-btn brake-btn" aria-label="Brake">BRAKE</button>
+          <button id="touch-gas" class="touch-btn gas-btn" aria-label="Accelerate">GAS</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE OVERLAY ================= -->
+  <section id="pause-screen" class="screen modal-screen" aria-label="Game Paused">
+    <div class="modal-card">
+      <span class="badge-tag">TELEMETRY HOLD</span>
+      <h2>RACE PAUSED</h2>
+      <div class="modal-stats">
+        <div><span>SCORE</span><strong id="pause-score">0</strong></div>
+        <div><span>DISTANCE</span><strong id="pause-distance">0.00 KM</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn btn-primary btn-lg">RESUME RACE</button>
+        <button id="btn-pause-restart" class="btn btn-secondary">RESTART</button>
+        <button id="btn-pause-garage" class="btn btn-ghost">CAR SELECTION</button>
+        <button id="btn-pause-menu" class="btn btn-ghost">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER SCREEN ================= -->
+  <section id="gameover-screen" class="screen modal-screen" aria-label="Game Over">
+    <div class="modal-card gameover-card">
+      <span id="gameover-badge" class="badge-tag danger">WRECKED · RACE OVER</span>
+      <h2>FINISH TELEMETRY</h2>
+      <div class="gameover-summary">
+        <div class="summary-stat highlight">
+          <span>FINAL SCORE</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>BEST SCORE</span>
+          <strong id="go-best">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>DISTANCE</span>
+          <strong id="go-distance">0.00 KM</strong>
+        </div>
+        <div class="summary-stat">
+          <span>TOP SPEED</span>
+          <strong id="go-topspeed">0 KM/H</strong>
+        </div>
+        <div class="summary-stat">
+          <span>COINS EARNED</span>
+          <strong id="go-coins" class="coin-text">+0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>NEAR MISSES</span>
+          <strong id="go-nearmiss">0</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-go-restart" class="btn btn-primary btn-lg">RACE AGAIN</button>
+        <button id="btn-go-garage" class="btn btn-secondary">CHANGE CAR</button>
+        <button id="btn-go-menu" class="btn btn-ghost">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
